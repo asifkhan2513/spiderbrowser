@@ -1,0 +1,200 @@
+/* One palette powers both the native toolbar and the built-in pages. */
+:root {
+  color-scheme: dark;
+  --bg:#191919; --strip:#191919; --bar:#262626; --field:#171717;
+  --card:#262626; --hover:#393939; --line:#434343; --text:#f4f4f4;
+  --muted:#b7b7b7; --accent:#ff907c; --tint:#392a27; --green:#82dfb3;
+  --toolbar:86px;
+}
+:root.light {
+  color-scheme: light;
+  --bg:#f6f7fc; --strip:#e1e4f0; --bar:#f7f8fd; --field:#fff;
+  --card:white; --hover:#e5e8f4; --line:#d8dce8; --text:#1c2032;
+  --muted:#626981; --accent:#b03224; --tint:#fff0ec; --green:#09755b;
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0; overflow:hidden; font:14px "Segoe UI",sans-serif; color:var(--text); background:var(--bg)}
+button,input,select {font:inherit; color:inherit; background:none; border:0; min-width:0}
+button {cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:9px; border-radius:8px; padding:8px; flex-shrink:0; white-space:nowrap}
+button:hover {background:var(--hover)}
+button:disabled {opacity:.34; cursor:default; background:none}
+button:focus-visible,summary:focus-visible {outline:2px solid var(--accent); outline-offset:-2px}
+input {outline:none}
+input::placeholder {color:var(--muted)}
+svg {width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0}
+[data-icon] {display:inline-flex; align-items:center; justify-content:center}
+
+/* Fixed height shared with app.layout in window.go. */
+header {user-select:none; position:relative; z-index:2}
+.strip,nav,#tabs,.tab,form:not(#settingsForm),.heading {display:flex; align-items:center}
+.strip {height:42px; padding:4px 10px 0; background:var(--strip); gap:4px}
+.brand {width:33px;height:33px;padding:4px;margin:0 5px 0 0}
+.brand img {width:25px;height:25px;border-radius:7px}
+#tabs {overflow:auto hidden; scrollbar-width:none; gap:3px}
+.tab {height:34px; width:224px; min-width:108px; border-radius:18px; color:var(--muted); padding-right:4px}
+.tab:hover {background:var(--hover)}
+.tab.active {background:var(--bar); color:var(--text); box-shadow:inset 0 0 0 1px #7777}
+.tab button:first-child {flex:1; justify-content:flex-start; padding-left:11px; flex-shrink:1; font-size:13.5px; background:none}
+.tab button:last-child {padding:5px}
+.tab button:last-child svg {width:14px; height:14px}
+.tab button:first-child svg {width:15px; height:15px; color:var(--accent)}
+.tab span,.clip {overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+nav {height:44px; background:var(--bar); padding:0 12px; gap:3px; border-bottom:1px solid var(--line)}
+nav button {height:32px;border-radius:50%}
+#addressForm,#searchForm {background:var(--field); flex:1; min-width:0; border:1px solid var(--line); border-radius:11px; padding:0 4px 0 13px; gap:10px; color:var(--muted)}
+#addressForm {height:34px; margin:0 8px; border-radius:18px}
+#addressForm input,#searchForm input {flex:1; color:var(--text); height:100%}
+#addressForm:focus-within,#searchForm:focus-within,#filter:focus,fieldset input:focus {border-color:var(--accent); box-shadow:0 0 0 2px var(--tint)}
+#star.saved svg {color:var(--accent); fill:currentColor}
+#shield {background:var(--field); color:var(--muted); gap:5px; margin-right:5px;border-radius:20px}
+#shield.enabled {color:var(--green)}
+#count {font-size:12px}
+#notice {position:absolute; right:12px; top:5px; background:var(--tint); color:var(--text); padding:7px 15px; border:1px solid var(--accent); border-radius:8px; max-width:85vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; pointer-events:none}
+
+/* Start page. The geometric web is rendered entirely from local SVG paths. */
+main {height:calc(100vh - var(--toolbar)); overflow:auto}
+#start {position:relative; display:grid; place-items:center; background:radial-gradient(ellipse at 50% 35%,var(--bar),transparent 68%)}
+#web {position:absolute; width:100%; height:100%; inset:0; stroke:var(--muted); stroke-width:1; opacity:.1; pointer-events:none}
+.hero {position:relative; width:min(660px,90%); padding:45px 0 100px}
+h1 {display:flex; justify-content:center; align-items:center; font-size:clamp(29px,5vw,52px); letter-spacing:-2px; margin:0 0 34px; font-weight:700}
+h1 span {font-weight:400;color:var(--muted)}
+h1 img {width:1.7em;height:1.7em;border-radius:24%;margin-right:18px;box-shadow:0 8px 24px #0003}
+#searchForm {height:60px; padding:0 10px 0 21px; border-radius:18px; gap:14px; background:var(--card); box-shadow:0 14px 36px #0002}
+#searchForm input {font-size:16px}
+#searchForm svg {width:21px; height:21px}
+#searchForm button,.primary {background:var(--accent)!important; color:var(--bg); font-weight:600; border-radius:11px}
+#searchForm button:hover,.primary:hover {filter:brightness(1.12)}
+#shortcuts {display:flex; justify-content:center; gap:clamp(3px,2vw,28px); margin-top:26px; flex-wrap:wrap}
+#shortcuts button {flex-direction:column; width:88px; font-size:12px; padding:12px 5px; color:var(--muted)}
+#shortcuts span {max-width:100%}
+#shortcuts b {width:49px; height:49px; display:grid; place-items:center; background:var(--card); color:var(--accent); border:1px solid var(--line); border-radius:15px; font:600 19px "Segoe UI"}
+#customize {position:absolute; right:24px; bottom:18px; font-size:13px; color:var(--muted)}
+
+/* Library and settings */
+#panel {display:flex}
+aside {width:240px; padding:42px 18px; background:var(--field); border-right:1px solid var(--line)}
+aside strong {display:block; margin:0 14px 30px; font-size:18px}
+aside button {padding:13px 15px; width:100%; justify-content:flex-start; margin-bottom:4px; gap:14px}
+aside .active {background:var(--tint); color:var(--accent)}
+.content {padding:32px clamp(22px,5vw,78px) 65px; flex:1; overflow:auto; min-width:0}
+.content>div {max-width:780px; margin:auto}
+.heading {justify-content:space-between}
+h2 {font-size:29px; margin:0 0 22px}
+.heading button {margin-bottom:20px}
+fieldset,.entry {background:var(--card); padding:22px; border:1px solid var(--line); border-radius:14px; margin:13px 0 25px; min-width:0}
+legend {font-size:17px; font-weight:600; padding:0 6px}
+label {display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:16px}
+label input:not([type=checkbox]),select,#filter {background:var(--field); width:58%; border:1px solid var(--line); padding:9px 12px; border-radius:8px}
+input[type=checkbox] {width:19px; height:19px; accent-color:var(--accent)}
+small,p,code,summary,pre {color:var(--muted); line-height:1.55; overflow-wrap:anywhere}
+pre {white-space:pre-wrap}
+summary {cursor:pointer; color:var(--accent); margin-top:14px}
+small {display:block; margin:-8px 0 16px; text-align:right}
+fieldset button {background:var(--hover); padding:10px 16px; margin-right:8px}
+fieldset button:hover {background:var(--line)}
+#filter {width:100%; margin-bottom:15px}
+.entry {display:flex; gap:12px; align-items:center; padding:12px; margin:0 0 8px}
+.entry .item {display:block; flex:1; text-align:left; min-width:0; padding:7px}
+.entry span {display:block; color:var(--muted); font-size:13px; margin-top:5px}
+.entry strong {display:block}
+progress {width:100%; accent-color:var(--accent); margin-top:9px}
+@media(max-width:740px){
+  aside,nav [data-do="home"],nav [data-do="history"],nav [data-do="bookmarks"] {display:none}
+  nav {gap:0; padding:0 4px}
+  #addressForm {margin:0 2px}
+  #shield {margin:0}
+  .content {padding:18px}
+  #shortcuts {gap:0}
+}
+@media(max-width:480px){
+  nav [data-do="forward"],nav [data-do="downloads"],#protocol {display:none}
+  label {flex-wrap:wrap}
+  .hero {width:95vw}
+  #shortcuts button {width:70px}
+}
+
+/* The host uses matching CSS dimensions when placing the active native page. */
+.showBar {--toolbar:116px}
+#bar {display:flex;align-items:center;height:30px;padding:0 8px;gap:3px;background:var(--bar);border-bottom:1px solid var(--line);overflow:auto hidden;scrollbar-width:none}
+#bar button {max-width:180px;padding:5px 8px;font-size:12px}
+#bar svg,#rail svg {width:16px;height:16px}
+#rail {position:absolute;left:0;top:var(--toolbar);bottom:0;width:228px;display:flex;flex-direction:column;gap:5px;overflow-y:auto;padding:12px;background:var(--bar);border-right:1px solid var(--line)}
+.railTools,.railTop {display:flex;align-items:center;justify-content:space-between}
+.railTools {border-bottom:1px solid var(--line);padding-bottom:9px}
+#rail p {margin:11px 7px 3px;font-weight:600;font-size:12px}
+#pinned button,#vertical button,.railSettings {width:100%;justify-content:flex-start;padding:10px;font-size:13px}
+.railSettings {margin-top:auto}
+#vertical .active,#sideToggle.active,#menuToggle[aria-expanded=true] {background:var(--hover);color:var(--text)}
+@media(min-width:640px){.showRail #start{margin-left:228px}}
+@media(max-width:639px){#rail,#sideToggle {display:none}}
+.popup {position:fixed;z-index:10;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:7px;overflow:auto;box-shadow:0 12px 30px #0004;max-height:calc(100vh - 94px);scrollbar-width:thin}
+#menu {top:82px;right:8px;width:min(304px,96vw)}
+#menu>button,#suggestions button {display:flex;justify-content:flex-start;gap:12px;text-align:left;width:100%;padding:10px 12px;border-radius:8px}
+.popup button:hover,.highlight,.popup button:focus-visible {background:var(--hover)}
+#menu svg {width:17px;height:17px;color:var(--muted)}
+#menu kbd {margin-left:auto;color:var(--muted);font:12px "Segoe UI"}
+#menu hr {border:none;border-top:1px solid var(--line);margin:6px}
+.zoom {display:flex;gap:3px;align-items:center;padding:2px 6px 2px 12px}
+.zoom span {margin-right:auto}
+.zoom button {min-width:34px;padding:6px}
+#suggestions {top:82px}
+#suggestions button {overflow:hidden}
+#suggestions strong {max-width:48%;font-weight:500}
+#suggestions span {color:var(--muted);font-size:12px}
+#packageURL {flex:1;padding:10px;background:var(--field);border-radius:8px;border:1px solid var(--line);margin-right:8px}
+#packageForm {margin:16px 0 12px}
+#review {border-top:1px solid var(--line);margin-top:20px}
+#review pre {padding:12px;border-radius:8px;background:var(--field);max-height:180px;overflow:auto}
+#installed button {background:var(--hover)}
+#installed button:hover {background:var(--line)}
+#shortcuts button:nth-child(4) b {color:#ff655c}
+#shortcuts button:nth-child(2) b {color:var(--text)}
+#shortcuts button:nth-child(1) b {color:var(--muted)}
+@media(max-width:760px){#installed .entry {flex-wrap:wrap}#installed .item {flex-basis:100%}}
+
+/* Compact controls keep the page area available on smaller displays. */
+#enginePick{width:96px;padding:2px 4px;color:var(--text);font-size:12px;border-right:1px solid var(--line);outline-offset:2px}
+option{color:var(--text);background:var(--card)}
+#menu>button{padding:8px 12px}
+#menu{scrollbar-width:thin}
+.tab.pinned{width:125px;min-width:91px}
+.tab.paired{box-shadow:inset 0 -2px var(--accent)}
+#aiToggle.active{background:var(--tint);color:var(--accent)}
+#aiPanel{position:absolute;left:0;top:var(--toolbar);bottom:0;width:min(400px,50vw);background:var(--bar);padding:10px 14px;border-right:1px solid var(--line)}
+#aiForm{height:40px;background:var(--field);border-radius:9px;padding:0 5px 0 10px;margin-top:6px}
+#aiQuery{flex:1}
+#aiPanel p{padding:10px}
+.withAI #start{margin-left:min(400px,50vw)}
+#panel aside{overflow:auto;flex-shrink:0}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stats div{padding:16px 20px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--muted)}
+.stats strong{display:block;font-size:28px;font-weight:600;color:var(--green)}
+.extra fieldset button{margin:4px 4px 4px 0}
+.extra input:not([type=color]),.extra select,.actions select{border:1px solid var(--line);background:var(--field);padding:9px;border-radius:7px;min-width:0}
+#receiveAddress,#pairLink{flex:1}
+#receiveForm,#pairForm{gap:10px}
+#pairLink{-webkit-text-security:disc}
+#docTools select,#speed{width:auto}
+#walletResult{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+#walletResult code{max-width:100%}
+#walletQR{max-width:100%;height:auto;image-rendering:pixelated}
+.actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.actions button{padding:8px 13px;background:var(--card);border:1px solid var(--line)}
+.actions button:hover{background:var(--hover)}
+.editing .content>div{max-width:1140px}
+.editing .content{padding:18px 28px}
+#paper{width:100%;position:relative;margin:10px auto;background:white}
+#paper canvas{display:block;width:100%;height:auto}
+#marks,#fields{position:absolute;inset:0}
+#marks{touch-action:none;cursor:crosshair}
+#fields{pointer-events:none}
+#fields :is(input,select,textarea){position:absolute;pointer-events:auto;padding:1px;background:#d6e7ff88;border:1px solid #3d6db488;color:#111;resize:none;margin:0;border-radius:2px}
+#fields.inactive *{pointer-events:none}
+#media{background:#111;width:100%;max-height:55vh}
+#docText{width:100%}
+#docTools{position:sticky;top:-18px;background:var(--bg);padding:8px 0;z-index:1}
+#docStatus{overflow-wrap:anywhere}
+@media(max-width:960px){nav [data-do=home],nav [data-do=manager]{display:none}#enginePick{width:74px}}
+@media(max-width:719px){#aiPanel{width:100%}.withAI #start,nav [data-do=wallet],nav [data-do=downloads]{display:none}#panel aside{display:none}}
+@media(max-width:520px){#enginePick{width:32px}nav #aiToggle{display:none}#addressForm{padding-left:3px;gap:2px}}

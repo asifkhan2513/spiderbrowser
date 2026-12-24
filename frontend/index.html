@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src blob:; worker-src blob:; connect-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline' blob:; form-action 'none'; base-uri 'none'">
+  <title>SpiderBrowser</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- The native tab begins directly below the toolbar and optional bookmarks row. -->
+  <header>
+    <div class="strip">
+      <button class="brand" data-do="home" title="SpiderBrowser home"><img src="icon.png" alt=""></button>
+      <div id="tabs" role="tablist"></div>
+      <button data-do="new" data-icon="plus" title="New tab (Ctrl+T)"></button>
+    </div>
+    <nav>
+      <button id="sideToggle" data-do="sidebar" data-icon="side" title="Toggle sidebar"></button>
+      <button id="aiToggle" data-do="ai" data-icon="spark" title="AI Search with Gemini"></button>
+      <button data-do="back" data-icon="back" title="Back (Alt+Left)"></button>
+      <button data-do="forward" data-icon="forward" title="Forward (Alt+Right)"></button>
+      <button id="reload" data-do="reload" data-icon="reload" title="Reload (Ctrl+R)"></button>
+      <button data-do="home" data-icon="home" title="Home"></button>
+      <form id="addressForm">
+        <select id="enginePick" title="Search engine" aria-label="Search engine"><option>Google</option><option>DuckDuckGo</option><option>Brave Search</option></select>
+        <input id="address" role="combobox" aria-controls="suggestions" aria-autocomplete="list" aria-expanded="false" aria-label="Address or search" placeholder="Search or enter address" autocomplete="off" spellcheck="false">
+        <button type="button" id="star" data-do="bookmark" data-icon="star" title="Bookmark page (Ctrl+D)"></button>
+      </form>
+      <button id="shield" data-do="shield"><span data-icon="shield"></span><b id="count">0</b></button>
+      <button data-do="downloads" data-icon="download" title="Downloads (Ctrl+J)"></button>
+      <button data-do="wallet" data-icon="wallet" title="Wallet"></button>
+      <button data-do="manager" data-icon="addons" title="Extensions"></button>
+      <button id="menuToggle" data-icon="menu" title="Application menu" aria-haspopup="menu" aria-expanded="false"></button>
+    </nav>
+    <div id="bar" hidden></div>
+    <output id="notice" role="status" hidden></output>
+  </header>
+
+  <!-- The native page host clips around these controls while a menu is open. -->
+  <div id="menu" class="popup" role="menu" aria-label="Browser actions" hidden>
+    <button data-do="new"><span data-icon="plus"></span>New tab<kbd>Ctrl+T</kbd></button>
+    <button data-do="pin"><span data-icon="pin"></span><span id="pinLabel">Pin tab</span></button>
+    <button data-do="split"><span data-icon="split"></span><span id="splitLabel">Split view</span></button>
+    <button data-do="lite"><span data-icon="bolt"></span>Lite mode<kbd id="liteStatus"></kbd></button>
+    <button data-do="sidebar"><span data-icon="side"></span>Sidebar<kbd id="sidebarStatus"></kbd></button>
+    <button data-do="bar"><span data-icon="star"></span>Bookmarks toolbar<kbd id="barStatus"></kbd></button>
+    <hr>
+    <button data-do="history"><span data-icon="history"></span>History<kbd>Ctrl+H</kbd></button>
+    <button data-do="bookmarks"><span data-icon="library"></span>Bookmarks</button>
+    <button data-do="downloads"><span data-icon="download"></span>Downloads<kbd>Ctrl+J</kbd></button>
+    <button data-do="privacy"><span data-icon="shield"></span>Privacy protections</button>
+    <button data-do="passwords"><span data-icon="key"></span>Passwords &amp; autofill</button>
+    <button data-do="studio"><span data-icon="file"></span>PDF &amp; media tools</button>
+    <button data-do="wallet"><span data-icon="wallet"></span>Wallet</button>
+    <button data-do="ai"><span data-icon="spark"></span>AI Search</button>
+    <button data-do="manager"><span data-icon="addons"></span>Extensions</button>
+    <hr>
+    <div class="zoom"><span>Zoom</span><button data-do="zoomOut" title="Zoom out">−</button><button data-do="zoomReset" title="Actual size">100%</button><button data-do="zoomIn" title="Zoom in">+</button></div>
+    <button data-do="fullscreen"><span data-icon="expand"></span>Fullscreen<kbd>F11</kbd></button>
+    <button data-do="youtube"><span data-icon="play"></span>YouTube compatibility<kbd id="ytStatus"></kbd></button>
+    <hr>
+    <button data-do="settings"><span data-icon="settings"></span>Settings</button>
+    <button data-do="exit"><span data-icon="exit"></span>Exit SpiderBrowser</button>
+  </div>
+  <div id="suggestions" class="popup" role="listbox" hidden></div>
+  <section id="aiPanel" hidden>
+    <div class="railTop"><strong>AI Search</strong><button data-do="gemini" title="Open Gemini">Gemini ↗</button><button data-do="ai" data-icon="close" title="Close AI Search"></button></div>
+    <form id="aiForm"><input id="aiQuery" placeholder="Ask Google AI Mode" aria-label="AI search query" required><button data-icon="forward" title="Ask"></button></form>
+    <p id="aiIntro">Search with Gemini in Google AI Mode. SpiderBrowser sends your question to Google without attaching the current page or history. Availability depends on your account and region.</p>
+  </section>
+  <section id="rail" hidden>
+    <div class="railTop"><strong>Sidebar</strong><button data-do="sidebar" data-icon="close" title="Hide sidebar"></button></div>
+    <div class="railTools">
+      <button data-do="bookmarks" data-icon="star" title="Bookmarks"></button>
+      <button data-do="history" data-icon="history" title="History"></button>
+      <button data-do="downloads" data-icon="download" title="Downloads"></button>
+      <button data-do="manager" data-icon="addons" title="Extensions"></button>
+    </div>
+    <p>Open tabs</p><div id="vertical"></div>
+    <p>Bookmarks</p><div id="pinned"></div>
+    <button class="railSettings" data-do="settings"><span data-icon="settings"></span>Settings</button>
+  </section>
+  <main id="start">
+    <svg id="web" aria-hidden="true" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice"></svg>
+    <section class="hero">
+      <h1><img src="icon.png" alt="">Spider<span>Browser</span></h1>
+      <form id="searchForm">
+        <span data-icon="search"></span>
+        <input id="query" aria-label="Search the web" autocomplete="off">
+        <button data-icon="forward" title="Go"></button>
+      </form>
+      <div id="shortcuts"></div>
+    </section>
+    <button id="customize" data-do="settings"><span data-icon="settings"></span> Customize</button>
+  </main>
+
+  <!-- Panels take over the content area while the active site stays alive. -->
+  <main id="panel" hidden>
+    <aside>
+      <strong>SpiderBrowser</strong>
+      <button data-do="settings"><span data-icon="settings"></span>Settings</button>
+      <button data-do="privacy"><span data-icon="shield"></span>Protections</button>
+      <button data-do="passwords"><span data-icon="key"></span>Passwords</button>
+      <button data-do="studio"><span data-icon="file"></span>PDF &amp; media</button>
+      <button data-do="wallet"><span data-icon="wallet"></span>Wallet</button>
+      <button data-do="manager"><span data-icon="addons"></span>Extensions</button>
+      <button data-do="bookmarks"><span data-icon="library"></span>Bookmarks</button>
+      <button data-do="history"><span data-icon="history"></span>History</button>
+      <button data-do="downloads"><span data-icon="download"></span>Downloads</button>
+    </aside>
+    <section class="content">
+      <div class="heading"><h2 id="heading"></h2><button data-do="panel" data-icon="close" title="Return to tab (Esc)"></button></div>
+      <div id="privacy" class="extra" hidden>
+        <div class="stats">
+          <div><strong id="adsStat"></strong>Requests blocked</div>
+          <div><strong id="tlsStat"></strong>HTTPS upgrades</div>
+          <div><strong id="unsafeStat"></strong>Insecure requests stopped</div>
+          <div><strong id="liteStat"></strong>Heavy requests skipped</div>
+        </div>
+        <p>Counts cover this session across all tabs. No per-site report is saved.</p>
+        <fieldset><legend>Performance</legend>
+          <strong id="memoryValue"></strong>
+          <p id="loadValue"></p>
+          <button data-do="memory">Refresh memory</button>
+          <p>Private memory includes the browser and its WebView2 processes. Tabs share resources. For a single-page estimate, close other tabs before refreshing.</p>
+        </fieldset>
+        <fieldset><legend>Privacy protections</legend>
+          <button data-do="shield" id="blockToggle"></button>
+          <button data-do="https" id="httpsToggle"></button>
+          <p>HTTPS-only upgrades typed HTTP addresses and blocks insecure links and subresources. Reload existing pages after changing this setting.</p>
+          <button data-do="lite" id="liteToggle"></button>
+          <p>For text-heavy browsing, skip images, media, web fonts and pings. Turn Lite mode off to restore blocked content.</p>
+        </fieldset>
+        <fieldset><legend>Local data</legend><button data-do="clearHistory">Clear history</button><button data-do="clearCache">Clear cache</button></fieldset>
+      </div>
+      <div id="passwords" class="extra" hidden>
+        <fieldset><legend>WebView2 password manager</legend>
+          <p id="passStatus"></p>
+          <button data-do="passwordsToggle" id="passToggle"></button>
+          <button data-do="autofillToggle" id="fillToggle"></button>
+          <p>On supported login forms, accept the native prompt to save or update a password. Choose a saved login from the field next time. Turning off new saves leaves existing suggestions available.</p>
+          <p>SpiderBrowser never displays or exports your saved passwords.</p>
+        </fieldset>
+        <fieldset><legend>Remove saved data</legend>
+          <button data-do="clearLogins">Clear saved passwords</button><button data-do="clearForms">Clear form suggestions</button>
+          <p>Clearing affects the entire SpiderBrowser profile and cannot be undone.</p>
+        </fieldset>
+      </div>
+      <div id="wallet" class="extra" hidden>
+        <fieldset><legend>Connect this desktop site</legend>
+          <p>Choose WalletConnect on a trusted site. Scan its QR with your mobile wallet, or paste the pairing link from the site below. Verify the site and requested permissions on your phone.</p>
+          <form id="pairForm" autocomplete="off">
+            <input id="pairLink" type="text" required autocomplete="off" spellcheck="false" aria-label="WalletConnect pairing link" placeholder="wc:…">
+            <button>Pair by QR</button>
+          </form>
+          <p id="pairStatus" role="status"></p>
+        </fieldset>
+        <fieldset><legend>Open a site in your mobile wallet</legend>
+          <p>Scan with your phone to open the current HTTPS site in its wallet browser. Verify the domain before connecting. Only the site origin is included.</p>
+          <code id="walletSite"></code>
+          <div class="actions"><button id="metamask">MetaMask</button><button id="trust">Trust Wallet</button></div>
+        </fieldset>
+        <fieldset><legend>Receive on Ethereum</legend>
+          <p>Enter a public Ethereum address to display its QR code. Never enter a recovery phrase or a private key.</p>
+          <form id="receiveForm"><input id="receiveAddress" placeholder="0x…" autocomplete="off" spellcheck="false" required pattern="0x[0-9a-fA-F]{40}" aria-label="Public Ethereum address"><button>Show QR</button></form>
+        </fieldset>
+        <div id="walletResult" hidden><img id="walletQR" alt="Wallet QR code"><code id="walletLink"></code><button id="clearWallet">Clear</button></div>
+        <p>Wallet actions and signing stay on your phone. Only pair with a site you opened yourself. Do not share the pairing QR.</p>
+      </div>
+      <div id="studio" class="extra" hidden>
+        <div class="actions"><button id="chooseDoc" class="primary">Open a file</button>
+        <input hidden type="file" accept="application/pdf,image/png,image/jpeg,image/webp,video/*,audio/*" id="docFile">
+        <button id="saveDoc" disabled>Save copy</button><button id="closeDoc" disabled>Close file</button></div>
+        <p id="docStatus" role="status">Open a PDF, image, audio or video from your device. Files stay local.</p>
+        <div id="mediaBox" hidden><video id="media" controls playsinline></video><div class="actions">
+        <select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+        <button id="capture">Annotate current frame</button></div></div>
+        <div id="paperBox" hidden>
+          <div class="actions" id="docTools">
+            <button id="prevDoc" title="Previous page">‹</button><span id="pageNo"></span><button id="nextDoc" title="Next page">›</button>
+            <select id="pen" aria-label="Annotation tool"><option value="form">Fill forms</option><option value="text">Add text</option><option value="highlight">Highlight</option><option value="draw">Draw</option><option value="sign">Sign</option><option value="note">Note</option></select>
+            <input type="color" id="ink" value="#d63328" title="Ink color"><button id="undoDoc">Undo</button>
+          </div>
+          <input id="docText" hidden aria-label="Text to place" placeholder="Type here, then click the page" maxlength="240">
+          <div id="paper"><canvas id="sheet"></canvas><canvas id="marks"></canvas><div id="fields"></div></div>
+        </div>
+      </div>
+      <div id="preferences" hidden>
+        <form id="settingsForm">
+          <fieldset><legend>General</legend>
+            <label>Default search engine<select name="engine"><option>DuckDuckGo</option><option>Google</option><option>Brave Search</option></select></label>
+            <label>Theme<select name="theme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+            <label>Home page<input name="home" required spellcheck="false"></label>
+            <small>Use spider:start to open the built-in start page.</small>
+            <label>Download directory<input name="downloads" required spellcheck="false"></label>
+            <label>Block ads and trackers<input type="checkbox" name="block"></label>
+            <label>HTTPS-only mode<input type="checkbox" name="httpsOnly"></label>
+            <label>Lite mode<input type="checkbox" name="lite"></label>
+            <small>Skip images, media, web fonts and pings on most sites. YouTube keeps its player.</small>
+            <label>YouTube compatibility<input type="checkbox" name="youtubeCompat"></label>
+            <small>Allows Google ad requests on YouTube if playback is blocked. Ads may appear there.</small>
+            <label>Show sidebar<input type="checkbox" name="sidebar"></label>
+            <label>Show bookmarks toolbar<input type="checkbox" name="bookmarksBar"></label>
+            <button class="primary">Save settings</button>
+          </fieldset>
+        </form>
+        <fieldset><legend>Privacy</legend>
+          <p>Remove recorded visits or clear cached site files. Your bookmarks and cookies stay in place.</p>
+          <button data-do="clearHistory">Clear history</button>
+          <button data-do="clearCache">Clear cache</button>
+        </fieldset>
+        <fieldset><legend>Block rules</legend><p id="ruleCount"></p><p>HaGeZi Multi LIGHT and local rules filter network requests. The shield also hides common ad placements. Edit your local rules and restart SpiderBrowser to apply changes.</p><code id="ruleDir"></code></fieldset>
+        <button data-do="manager" class="primary">Manage extensions</button>
+      </div>
+      <div id="manager" hidden>
+        <fieldset><legend>Install an extension</legend>
+          <p>Use a direct HTTPS link or a local file. Supports SpiderBrowser ZIP packages and .user.js scripts with @match and no privileged APIs. Maximum 4 MB.</p>
+          <form id="packageForm"><input id="packageURL" type="url" required placeholder="https://…/extension.zip" aria-label="Extension URL"><button class="primary">Download</button></form>
+          <input type="file" id="packageFile" accept=".zip,.js" hidden>
+          <button id="browseFile">Choose a file…</button>
+          <span id="packageStatus" role="status"></span>
+          <div id="review" hidden>
+            <h3 id="packageName"></h3><code id="packageSource"></code>
+            <p>This extension can read and change the following pages. Install only if you trust the source.</p>
+            <pre id="scope"></pre>
+            <button data-do="install" class="primary">Install extension</button>
+            <button data-do="reject">Cancel</button>
+          </div>
+        </fieldset>
+        <h3>Installed extensions</h3>
+        <div id="installed"></div>
+        <fieldset><legend>Developer tools</legend>
+          <p>Install trusted scripts only. Each extension needs its own folder with a manifest.json file under</p>
+          <code id="extensionDir"></code>
+          <p>Change files locally, then reload matching tabs.</p><button data-do="extensions">Reload extensions</button>
+          <details><summary>Example extension</summary>
+            <p>Save these two files together in a folder named highlight. Reload extensions and open example.com.</p>
+            <pre>manifest.json
+{
+  "name": "Highlight",
+  "matches": ["https://example.com/*"],
+  "background": "main.js"
+}
+
+main.js
+spider.inject("document.body.style.color = 'teal'");</pre>
+            <p>Background files run in goja. Add a js array of relative filenames for scripts that run directly in the loaded page.</p>
+          </details>
+        </fieldset>
+      </div>
+      <div id="library" hidden>
+        <input id="filter" type="search" aria-label="Search entries" placeholder="Search by title or address">
+        <div id="results"></div>
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

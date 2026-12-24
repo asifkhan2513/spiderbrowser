@@ -1,0 +1,30 @@
+! SpiderBrowser starter list. One network rule per line.
+! || matches a domain and its subdomains. @@ allows exceptions.
+||doubleclick.net^
+||googlesyndication.com^
+||googleadservices.com^
+||adservice.google.com^
+||google-analytics.com^
+||googletagmanager.com^
+||analytics.twitter.com^
+||ads.twitter.com^
+||ads.linkedin.com^
+||ads.yahoo.com^
+||ads.pubmatic.com^
+||adsrvr.org^
+||adnxs.com^
+||adroll.com^
+||amazon-adsystem.com^
+||criteo.com^
+||criteo.net^
+||outbrain.com^
+||taboola.com^
+||scorecardresearch.com^
+||quantserve.com^
+||hotjar.com^
+||connect.facebook.net/en_US/fbevents.js
+||facebook.com/tr/*
+||bat.bing.com^
+||pixel.wp.com^
+||clarity.ms^
+||ads.example.test^
